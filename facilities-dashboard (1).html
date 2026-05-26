@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Facilities — Dashboard & Indicadores</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<style>
+  :root {
+    --bg-primary: #ffffff;
+    --bg-secondary: #f5f5f3;
+    --bg-tertiary: #efefec;
+    --text-primary: #1a1a18;
+    --text-secondary: #6b6b67;
+    --text-tertiary: #9a9a96;
+    --border-light: rgba(0,0,0,0.10);
+    --border-mid: rgba(0,0,0,0.18);
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --blue: #185FA5;
+    --blue-light: #E6F1FB;
+    --blue-mid: #378ADD;
+    --green: #1D9E75;
+    --green-light: #EAF3DE;
+    --green-dark: #3B6D11;
+    --amber: #BA7517;
+    --amber-light: #FAEEDA;
+    --amber-dark: #854F0B;
+    --red: #D85A30;
+    --red-light: #FAECE7;
+    --purple: #7F77DD;
+    --purple-light: #EEEDFE;
+    --purple-dark: #3C3489;
+    --pink: #D4537E;
+    --pink-light: #FBEAF0;
+    --pink-dark: #72243E;
+    --gray: #888780;
+    --gray-light: #F1EFE8;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg-primary: #1e1e1c;
+      --bg-secondary: #2a2a28;
+      --bg-tertiary: #141412;
+      --text-primary: #f0f0ec;
+      --text-secondary: #a0a09c;
+      --text-tertiary: #6a6a66;
+      --border-light: rgba(255,255,255,0.08);
+      --border-mid: rgba(255,255,255,0.15);
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg-tertiary); color: var(--text-primary); }
+
+  .app { display: flex; height: 100vh; }
+
+  /* Sidebar */
+  .sidebar { width: 220px; flex-shrink: 0; background: var(--bg-primary); border-right: 0.5px solid var(--border-light); display: flex; flex-direction: column; }
+  .logo { padding: 20px 16px 14px; border-bottom: 0.5px solid var(--border-light); }
+  .logo-mark { font-size: 13px; font-weight: 500; color: var(--text-primary); }
+  .logo-mark i { margin-right: 5px; }
+  .logo-sub { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
+  .nav { padding: 10px 8px; flex: 1; overflow-y: auto; }
+  .nav-group { margin-bottom: 20px; }
+  .nav-label { font-size: 10px; font-weight: 500; color: var(--text-tertiary); letter-spacing: .08em; padding: 0 8px; margin-bottom: 6px; text-transform: uppercase; }
+  .nav-item { display: flex; align-items: center; gap: 8px; padding: 7px 8px; border-radius: var(--radius-md); font-size: 13px; color: var(--text-secondary); cursor: pointer; margin-bottom: 2px; transition: background .12s; }
+  .nav-item:hover { background: var(--bg-secondary); }
+  .nav-item.active { background: var(--bg-secondary); color: var(--text-primary); font-weight: 500; }
+  .nav-item i { font-size: 15px; flex-shrink: 0; }
+  .nav-badge { margin-left: auto; font-size: 10px; background: #E24B4A; color: #fff; border-radius: 10px; padding: 1px 6px; }
+
+  /* Main */
+  .main { flex: 1; overflow-y: auto; display: flex; flex-direction: column; min-width: 0; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; padding: 14px 24px; background: var(--bg-primary); border-bottom: 0.5px solid var(--border-light); position: sticky; top: 0; z-index: 10; }
+  .page-title { font-size: 15px; font-weight: 500; color: var(--text-primary); }
+  .topbar-right { display: flex; align-items: center; gap: 8px; }
+  .btn { font-size: 12px; padding: 6px 12px; border-radius: var(--radius-md); border: 0.5px solid var(--border-mid); background: transparent; color: var(--text-primary); cursor: pointer; transition: background .12s; }
+  .btn:hover { background: var(--bg-secondary); }
+  .btn-primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .btn-primary:hover { background: #0C447C; border-color: #0C447C; }
+  .period-badge { font-size: 11px; color: var(--text-secondary); background: var(--bg-secondary); padding: 5px 11px; border-radius: 20px; border: 0.5px solid var(--border-light); }
+
+  /* Content */
+  .content { padding: 24px; display: flex; flex-direction: column; gap: 18px; }
+  .section-title { font-size: 12px; font-weight: 500; color: var(--text-secondary); margin-bottom: 10px; display: flex; align-items: center; gap: 5px; }
+
+  /* KPI Grid */
+  .kpi-grid { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 10px; }
+  .kpi-card { background: var(--bg-primary); border: 0.5px solid var(--border-light); border-radius: var(--radius-lg); padding: 14px 16px; }
+  .kpi-label { font-size: 11px; color: var(--text-secondary); margin-bottom: 6px; }
+  .kpi-val { font-size: 22px; font-weight: 500; line-height: 1; }
+  .kpi-val-sm { font-size: 17px; }
+  .kpi-sub { font-size: 11px; color: var(--text-tertiary); margin-top: 4px; }
+  .kpi-delta { font-size: 11px; margin-top: 4px; display: flex; align-items: center; gap: 3px; }
+  .kpi-delta.up { color: var(--green); }
+  .kpi-delta.down { color: var(--red); }
+
+  /* Panels */
+  .panel { background: var(--bg-primary); border: 0.5px solid var(--border-light); border-radius: var(--radius-lg); padding: 16px; }
+  .row2 { display: grid; grid-template-columns: minmax(0,2fr) minmax(0,1fr); gap: 14px; }
+  .row3 { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 14px; }
+  .row2b { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px; }
+  .chart-wrap { position: relative; width: 100%; height: 210px; }
+  .chart-wrap-sm { position: relative; width: 100%; height: 165px; }
+
+  /* Tabs */
+  .tab-row { display: flex; gap: 4px; margin-bottom: 12px; flex-wrap: wrap; }
+  .tab { font-size: 11px; padding: 4px 10px; border-radius: 20px; border: 0.5px solid transparent; cursor: pointer; color: var(--text-secondary); background: transparent; transition: all .12s; }
+  .tab:hover { background: var(--bg-secondary); }
+  .tab.active { background: var(--bg-secondary); border-color: var(--border-light); color: var(--text-primary); font-weight: 500; }
+
+  /* Tables */
+  .table { width: 100%; border-collapse: collapse; font-size: 12px; table-layout: fixed; }
+  .table th { text-align: left; padding: 5px 6px; color: var(--text-secondary); border-bottom: 0.5px solid var(--border-light); font-weight: 500; }
+  .table td { padding: 7px 6px; border-bottom: 0.5px solid var(--border-light); color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .table tr:last-child td { border-bottom: none; }
+
+  /* Status pills */
+  .pill { display: inline-flex; align-items: center; font-size: 10px; padding: 2px 7px; border-radius: 20px; font-weight: 500; white-space: nowrap; }
+  .pill.concluido  { background: var(--green-light); color: var(--green-dark); }
+  .pill.andamento  { background: var(--amber-light); color: var(--amber-dark); }
+  .pill.planejado  { background: var(--blue-light);  color: var(--blue); }
+  .pill.confirmado { background: var(--green-light); color: var(--green-dark); }
+  .pill.pendente   { background: var(--amber-light); color: var(--amber-dark); }
+  .pill.cancelado  { background: #FCEBEB;            color: #A32D2D; }
+  .pill.realizado  { background: var(--green-light); color: var(--green-dark); }
+  .pill.agendado   { background: var(--blue-light);  color: var(--blue); }
+  .pill.programado { background: var(--purple-light);color: var(--purple-dark); }
+
+  /* Ocupação barras */
+  .occup-bar-wrap { margin-bottom: 6px; }
+  .occup-label { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-secondary); margin-bottom: 2px; }
+  .occup-bar { height: 5px; border-radius: 3px; background: var(--bg-secondary); overflow: hidden; }
+  .occup-fill { height: 100%; border-radius: 3px; transition: width .4s; }
+
+  /* Viagens chips */
+  .travel-chip { display: flex; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 0.5px solid var(--border-light); }
+  .travel-chip:last-child { border-bottom: none; }
+  .travel-icon { width: 30px; height: 30px; border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 14px; }
+  .travel-icon.aereo  { background: var(--blue-light);  color: var(--blue); }
+  .travel-icon.hotel  { background: var(--green-light); color: var(--green-dark); }
+  .travel-icon.carro  { background: var(--amber-light); color: var(--amber-dark); }
+  .travel-info { flex: 1; min-width: 0; }
+  .travel-name { font-size: 12px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .travel-meta { font-size: 11px; color: var(--text-secondary); margin-top: 1px; }
+  .travel-right { text-align: right; flex-shrink: 0; }
+  .travel-cost { font-size: 12px; font-weight: 500; margin-bottom: 3px; }
+
+  /* Evento chips */
+  .event-chip { display: flex; align-items: flex-start; gap: 8px; padding: 7px 0; border-bottom: 0.5px solid var(--border-light); }
+  .event-chip:last-child { border-bottom: none; }
+  .event-date { font-size: 10px; color: var(--text-tertiary); white-space: nowrap; min-width: 62px; padding-top: 2px; }
+  .event-info { flex: 1; min-width: 0; }
+  .event-name { font-size: 12px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .event-meta { font-size: 11px; color: var(--text-secondary); margin-top: 1px; }
+
+  /* Legend */
+  .legend-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 8px; font-size: 11px; color: var(--text-secondary); }
+  .legend-dot { width: 8px; height: 8px; border-radius: 2px; display: inline-block; margin-right: 3px; vertical-align: middle; }
+
+  /* Responsive */
+  @media (max-width: 900px) {
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    .row2, .row3, .row2b { grid-template-columns: 1fr; }
+    .sidebar { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="logo">
+      <div class="logo-mark"><i class="ti ti-building"></i>Facilities</div>
+      <div class="logo-sub">Gestão & Indicadores</div>
+    </div>
+    <nav class="nav">
+      <div class="nav-group">
+        <div class="nav-label">Principal</div>
+        <div class="nav-item active" onclick="switchNav(this,'dashboard')"><i class="ti ti-layout-dashboard"></i>Dashboard</div>
+        <div class="nav-item" onclick="switchNav(this,'ocupacao')"><i class="ti ti-users"></i>Ocupação</div>
+        <div class="nav-item" onclick="switchNav(this,'custos')"><i class="ti ti-coin"></i>Custos</div>
+        <div class="nav-item" onclick="switchNav(this,'acoes')"><i class="ti ti-clipboard-list"></i>Ações<span class="nav-badge">14</span></div>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">Mobilidade & Agenda</div>
+        <div class="nav-item" onclick="switchNav(this,'viagens')"><i class="ti ti-plane"></i>Viagens<span class="nav-badge">3</span></div>
+        <div class="nav-item" onclick="switchNav(this,'eventos')"><i class="ti ti-calendar-event"></i>Eventos</div>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">Registros</div>
+        <div class="nav-item" onclick="switchNav(this,'historico')"><i class="ti ti-history"></i>Histórico</div>
+        <div class="nav-item" onclick="switchNav(this,'unidades')"><i class="ti ti-building-skyscraper"></i>Unidades</div>
+        <div class="nav-item" onclick="switchNav(this,'config')"><i class="ti ti-settings"></i>Configurações</div>
+      </div>
+    </nav>
+  </div>
+
+  <!-- Main -->
+  <div class="main">
+    <div class="topbar">
+      <div class="page-title" id="pageTitle">Dashboard geral</div>
+      <div class="topbar-right">
+        <span class="period-badge"><i class="ti ti-calendar" style="font-size:12px;margin-right:4px"></i>Jan–Mai 2026</span>
+        <button class="btn">+ Novo registro</button>
+        <button class="btn btn-primary">Exportar</button>
+      </div>
+    </div>
+
+    <div class="content">
+      <!-- KPIs -->
+      <div>
+        <div class="section-title"><i class="ti ti-chart-infographic"></i>Indicadores consolidados</div>
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Ocupação média anual</div>
+            <div class="kpi-val">72<span style="font-size:14px">%</span></div>
+            <div class="kpi-delta up"><i class="ti ti-trending-up" style="font-size:11px"></i>+4 pp vs 2025</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Custo total YTD</div>
+            <div class="kpi-val kpi-val-sm">R$ 1,47M</div>
+            <div class="kpi-delta down"><i class="ti ti-trending-down" style="font-size:11px"></i>+12% vs meta</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Custo viagens YTD</div>
+            <div class="kpi-val kpi-val-sm">R$ 228k</div>
+            <div class="kpi-delta up"><i class="ti ti-trending-up" style="font-size:11px"></i>-6% vs meta</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Eventos realizados</div>
+            <div class="kpi-val">11</div>
+            <div class="kpi-sub">3 agendados próx. 30d</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Ações em aberto</div>
+            <div class="kpi-val">14</div>
+            <div class="kpi-sub">5 vencendo em 7 dias</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Charts row -->
+      <div class="row2">
+        <div class="panel">
+          <div class="tab-row">
+            <div class="tab active" onclick="setMainTab(this,'custo')">Custos mensais</div>
+            <div class="tab" onclick="setMainTab(this,'ocup')">Ocupação mês a mês</div>
+            <div class="tab" onclick="setMainTab(this,'viag')">Custo de viagens</div>
+          </div>
+          <div class="legend-row" id="mainLegend">
+            <span><span class="legend-dot" style="background:#185FA5"></span>Real</span>
+            <span><span class="legend-dot" style="background:#D3D1C7;border:0.5px dashed #888780"></span>Meta</span>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="mainChart" role="img" aria-label="Gráfico de custos mensais jan–mai 2026">Custos mensais jan–mai 2026.</canvas>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="section-title"><i class="ti ti-door-enter"></i>Ocupação por andar</div>
+          <div id="andares"></div>
+        </div>
+      </div>
+
+      <!-- Actions / Viagens / Eventos -->
+      <div class="row3">
+        <div class="panel">
+          <div class="section-title"><i class="ti ti-clipboard-check"></i>Últimas ações</div>
+          <table class="table">
+            <colgroup><col style="width:48%"><col style="width:26%"><col style="width:26%"></colgroup>
+            <thead><tr><th>Ação</th><th>Resp.</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td>Manutenção HVAC Torre A</td><td>Carlos M.</td><td><span class="pill andamento">Em andamento</span></td></tr>
+              <tr><td>Revisão contrato limpeza</td><td>Ana P.</td><td><span class="pill concluido">Concluído</span></td></tr>
+              <tr><td>Adequação PPCI subsolo</td><td>Ricardo L.</td><td><span class="pill planejado">Planejado</span></td></tr>
+              <tr><td>Retrofit iluminação 5° and.</td><td>Beatriz K.</td><td><span class="pill andamento">Em andamento</span></td></tr>
+              <tr><td>Inspeção elevadores</td><td>Carlos M.</td><td><span class="pill concluido">Concluído</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="panel">
+          <div class="section-title"><i class="ti ti-plane"></i>Viagens recentes</div>
+          <div class="travel-chip">
+            <div class="travel-icon aereo"><i class="ti ti-plane"></i></div>
+            <div class="travel-info"><div class="travel-name">São Paulo → Brasília</div><div class="travel-meta">Carlos M. · 12 mai · Aéreo</div></div>
+            <div class="travel-right"><div class="travel-cost">R$ 1.840</div><span class="pill confirmado">Confirmado</span></div>
+          </div>
+          <div class="travel-chip">
+            <div class="travel-icon hotel"><i class="ti ti-bed"></i></div>
+            <div class="travel-info"><div class="travel-name">Hotel Brasília 2 noites</div><div class="travel-meta">Carlos M. · 12–14 mai</div></div>
+            <div class="travel-right"><div class="travel-cost">R$ 960</div><span class="pill confirmado">Confirmado</span></div>
+          </div>
+          <div class="travel-chip">
+            <div class="travel-icon aereo"><i class="ti ti-plane"></i></div>
+            <div class="travel-info"><div class="travel-name">SP → Rio de Janeiro</div><div class="travel-meta">Ana P. · 20 mai · Aéreo</div></div>
+            <div class="travel-right"><div class="travel-cost">R$ 2.150</div><span class="pill pendente">Pendente</span></div>
+          </div>
+          <div class="travel-chip">
+            <div class="travel-icon carro"><i class="ti ti-car"></i></div>
+            <div class="travel-info"><div class="travel-name">Locação — Campinas</div><div class="travel-meta">Ricardo L. · 22–24 mai</div></div>
+            <div class="travel-right"><div class="travel-cost">R$ 720</div><span class="pill confirmado">Confirmado</span></div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="section-title"><i class="ti ti-calendar-event"></i>Próximos eventos</div>
+          <div class="event-chip">
+            <div class="event-date">02 jun 2026</div>
+            <div class="event-info"><div class="event-name">Treinamento PPCI corporativo</div><div class="event-meta">Auditório principal · 120 pax</div></div>
+            <span class="pill programado">Programado</span>
+          </div>
+          <div class="event-chip">
+            <div class="event-date">10 jun 2026</div>
+            <div class="event-info"><div class="event-name">Reunião board Q2 2026</div><div class="event-meta">Sala VIP · 24 pax</div></div>
+            <span class="pill agendado">Agendado</span>
+          </div>
+          <div class="event-chip">
+            <div class="event-date">18 jun 2026</div>
+            <div class="event-info"><div class="event-name">Workshop transformação digital</div><div class="event-meta">Espaço colab. · 60 pax</div></div>
+            <span class="pill agendado">Agendado</span>
+          </div>
+          <div class="event-chip">
+            <div class="event-date">25 jun 2026</div>
+            <div class="event-info"><div class="event-name">Festa junina — colaboradores</div><div class="event-meta">Terraço · 200 pax</div></div>
+            <span class="pill programado">Programado</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pie + Travel breakdown -->
+      <div class="row2b">
+        <div class="panel">
+          <div class="section-title"><i class="ti ti-chart-pie"></i>Composição de custos totais</div>
+          <div class="legend-row">
+            <span><span class="legend-dot" style="background:#185FA5"></span>Manutenção 31%</span>
+            <span><span class="legend-dot" style="background:#1D9E75"></span>Utilities 22%</span>
+            <span><span class="legend-dot" style="background:#BA7517"></span>Limpeza 15%</span>
+            <span><span class="legend-dot" style="background:#7F77DD"></span>Viagens 16%</span>
+            <span><span class="legend-dot" style="background:#D4537E"></span>Eventos 8%</span>
+            <span><span class="legend-dot" style="background:#888780"></span>Outros 8%</span>
+          </div>
+          <div class="chart-wrap-sm">
+            <canvas id="pieChart" role="img" aria-label="Composição de custos: Manutenção 31%, Utilities 22%, Limpeza 15%, Viagens 16%, Eventos 8%, Outros 8%">Manutenção 31%, Utilities 22%, Limpeza 15%, Viagens 16%, Eventos 8%, Outros 8%.</canvas>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="section-title"><i class="ti ti-plane-tilt"></i>Viagens por categoria YTD</div>
+          <div class="legend-row">
+            <span><span class="legend-dot" style="background:#378ADD"></span>Aéreo</span>
+            <span><span class="legend-dot" style="background:#1D9E75"></span>Hospedagem</span>
+            <span><span class="legend-dot" style="background:#BA7517"></span>Terrestre</span>
+          </div>
+          <div class="chart-wrap-sm">
+            <canvas id="travelChart" role="img" aria-label="Custo de viagens por categoria jan–mai 2026">Viagens por categoria jan–mai 2026.</canvas>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+const MESES = ['Jan','Fev','Mar','Abr','Mai'];
+
+const DATA = {
+  custoReal: [218000,231000,225000,244000,322000],
+  custoMeta: [250000,250000,250000,250000,250000],
+  ocupReal:  [68,70,71,73,78],
+  ocupMeta:  [75,75,75,75,75],
+  viagReal:  [38000,42000,45000,51000,52000],
+  viagMeta:  [50000,50000,50000,50000,50000],
+};
+
+const ANDARES = [
+  {nome:'10° andar', val:92, color:'#D85A30'},
+  {nome:'9° andar',  val:85, color:'#BA7517'},
+  {nome:'8° andar',  val:78, color:'#185FA5'},
+  {nome:'7° andar',  val:71, color:'#185FA5'},
+  {nome:'6° andar',  val:64, color:'#1D9E75'},
+  {nome:'5° andar',  val:55, color:'#1D9E75'},
+];
+
+let mainChartInst = null;
+
+function buildAndares() {
+  document.getElementById('andares').innerHTML = ANDARES.map(a => `
+    <div class="occup-bar-wrap">
+      <div class="occup-label"><span>${a.nome}</span><span>${a.val}%</span></div>
+      <div class="occup-bar"><div class="occup-fill" style="width:${a.val}%;background:${a.color}"></div></div>
+    </div>`).join('');
+}
+
+function buildMainChart(mode) {
+  const ctx = document.getElementById('mainChart');
+  if (mainChartInst) mainChartInst.destroy();
+  const isOcup = mode === 'ocup', isViag = mode === 'viag';
+  const real = isOcup ? DATA.ocupReal : isViag ? DATA.viagReal : DATA.custoReal;
+  const meta = isOcup ? DATA.ocupMeta : isViag ? DATA.viagMeta : DATA.custoMeta;
+  mainChartInst = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: MESES,
+      datasets: [
+        { label:'Real', data:real, backgroundColor:'#378ADD', borderRadius:4, order:1 },
+        { label:'Meta', data:meta, type:'line', borderColor:'#888780', borderDash:[4,3], borderWidth:1.5, pointRadius:0, fill:false, tension:0.3, order:0 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend:{display:false}, tooltip:{callbacks:{label:c=>isOcup?c.parsed.y+'%':'R$ '+c.parsed.y.toLocaleString('pt-BR')}} },
+      scales: {
+        y: { grid:{color:'rgba(128,128,128,.08)'}, ticks:{color:'#888', font:{size:11}, callback:v=>isOcup?v+'%':'R$'+Math.round(v/1000)+'k'} },
+        x: { grid:{display:false}, ticks:{color:'#888', font:{size:11}, autoSkip:false, maxRotation:0} }
+      }
+    }
+  });
+}
+
+function buildPie() {
+  new Chart(document.getElementById('pieChart'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Manutenção','Utilities','Limpeza','Viagens','Eventos','Outros'],
+      datasets: [{ data:[31,22,15,16,8,8], backgroundColor:['#185FA5','#1D9E75','#BA7517','#7F77DD','#D4537E','#888780'], borderWidth:0, hoverOffset:4 }]
+    },
+    options: { responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, cutout:'58%' }
+  });
+}
+
+function buildTravel() {
+  new Chart(document.getElementById('travelChart'), {
+    type: 'bar',
+    data: {
+      labels: MESES,
+      datasets: [
+        { label:'Aéreo',      data:[22000,25000,26000,30000,31000], backgroundColor:'#378ADD', borderRadius:3, stack:'s' },
+        { label:'Hospedagem', data:[10000,11000,13000,14000,14000], backgroundColor:'#1D9E75', borderRadius:3, stack:'s' },
+        { label:'Terrestre',  data:[6000, 6000, 6000, 7000, 7000],  backgroundColor:'#BA7517', borderRadius:3, stack:'s' }
+      ]
+    },
+    options: {
+      responsive:true, maintainAspectRatio:false,
+      plugins: { legend:{display:false} },
+      scales: {
+        x: { grid:{display:false}, stacked:true, ticks:{color:'#888', font:{size:11}, autoSkip:false, maxRotation:0} },
+        y: { grid:{color:'rgba(128,128,128,.08)'}, stacked:true, ticks:{color:'#888', font:{size:11}, callback:v=>'R$'+Math.round(v/1000)+'k'} }
+      }
+    }
+  });
+}
+
+function setMainTab(el, mode) {
+  document.querySelectorAll('.tab-row .tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  const leg = document.getElementById('mainLegend');
+  if (mode === 'ocup') {
+    leg.innerHTML = '<span><span class="legend-dot" style="background:#378ADD"></span>Ocupação real</span><span><span class="legend-dot" style="background:#D3D1C7;border:0.5px dashed #888780"></span>Meta 75%</span>';
+  } else if (mode === 'viag') {
+    leg.innerHTML = '<span><span class="legend-dot" style="background:#378ADD"></span>Custo real</span><span><span class="legend-dot" style="background:#D3D1C7;border:0.5px dashed #888780"></span>Meta mensal</span>';
+  } else {
+    leg.innerHTML = '<span><span class="legend-dot" style="background:#185FA5"></span>Real</span><span><span class="legend-dot" style="background:#D3D1C7;border:0.5px dashed #888780"></span>Meta</span>';
+  }
+  buildMainChart(mode);
+}
+
+const PAGE_TITLES = {
+  dashboard:'Dashboard geral', ocupacao:'Gestão de ocupação', custos:'Custos & orçamento',
+  acoes:'Registro de ações', viagens:'Viagens corporativas', eventos:'Eventos & agenda',
+  historico:'Histórico de registros', unidades:'Unidades', config:'Configurações'
+};
+
+function switchNav(el, page) {
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('pageTitle').textContent = PAGE_TITLES[page] || page;
+}
+
+buildAndares();
+buildMainChart('custo');
+buildPie();
+buildTravel();
+</script>
+</body>
+</html>
